@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F2F1EE">
+  <title>Vela Notes</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('vela.theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button id="btnMenu" class="icon-btn" type="button" aria-label="Buka menu navigasi"><span class="ms">menu</span></button>
+      <div class="brand">
+        <span class="brand-badge"><img src="logo.png" alt=""></span>
+        <span class="brand-name">Vela Notes</span>
+      </div>
+      <div class="top-actions">
+        <button id="btnMore" class="icon-btn muted" type="button" aria-label="Opsi catatan"><span class="ms">more_vert</span></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="empty" class="empty">
+        <div class="empty-icon"><span class="ms">description</span></div>
+        <div class="empty-copy">
+          <h1>Ruang Tulis Siap</h1>
+          <p>Ketuk di bawah untuk mulai mencatat ide baru, atau buka riwayat dari menu kiri.</p>
+        </div>
+        <button id="btnStart" class="btn-primary" type="button">
+          <span class="ms">edit_square</span><span>Mulai Menulis</span>
+        </button>
+      </section>
+
+      <section id="editor" class="editor" hidden>
+        <div class="editor-head">
+          <div class="save-meta"><span class="ms">cloud_done</span><span id="saveStatus">Tersimpan &bull; baru saja</span></div>
+          <input id="titleInput" class="title-input" type="text" placeholder="Judul catatan..." aria-label="Judul catatan" autocomplete="off">
+        </div>
+        <div id="suggest" class="suggest" role="status" hidden>
+          <span class="ms">auto_fix_high</span>
+          <span id="suggestMsg" class="suggest-msg"></span>
+          <button id="suggestApply" type="button" class="suggest-btn strong">Terapkan</button>
+          <button id="suggestDismiss" type="button" class="suggest-btn">Abaikan</button>
+        </div>
+        <div id="bodyInput" class="body-input" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Isi catatan" data-placeholder="Mulai menulis gagasan, ringkasan, atau tautan [[catatan]] di sini..."></div>
+        <textarea id="sourceInput" class="source-input" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Sumber Markdown" placeholder="Tulis Markdown di sini..." hidden></textarea>
+        <article id="preview" class="preview" hidden></article>
+      </section>
+    </main>
+
+    <footer id="toolbar" class="toolbar" hidden>
+      <button type="button" data-fmt="bold" aria-label="Tebal"><span class="ms">format_bold</span></button>
+      <button type="button" data-fmt="italic" aria-label="Miring"><span class="ms">format_italic</span></button>
+      <button type="button" data-fmt="h" aria-label="Judul"><span class="ms">title</span></button>
+      <button type="button" data-fmt="ul" aria-label="Daftar poin"><span class="ms">format_list_bulleted</span></button>
+      <button type="button" data-fmt="ol" aria-label="Daftar bernomor"><span class="ms">format_list_numbered</span></button>
+      <button type="button" data-fmt="task" aria-label="Daftar periksa"><span class="ms">checklist</span></button>
+      <button type="button" data-fmt="link" aria-label="Tautan"><span class="ms">link</span></button>
+      <button type="button" data-fmt="code" aria-label="Blok kode"><span class="ms">code</span></button>
+    </footer>
+  </div>
+
+  <div id="scrim" class="scrim"></div>
+
+  <aside id="drawer" class="drawer" aria-label="Navigasi riwayat catatan">
+    <div class="drawer-top">
+      <header class="drawer-head">
+        <div class="brand">
+          <span class="brand-badge lg"><img src="logo.png" alt=""></span>
+          <span class="brand-name">Vela Notes</span>
+        </div>
+        <div class="drawer-actions">
+          <button id="btnNew" class="icon-btn" type="button" aria-label="Catatan baru"><span class="ms">edit_square</span></button>
+          <button id="btnNewFolder" class="icon-btn" type="button" aria-label="Folder baru"><span class="ms">create_new_folder</span></button>
+          <button id="btnCollapseAll" class="icon-btn" type="button" aria-label="Tutup semua folder"><span class="ms">unfold_less</span></button>
+          <button id="btnCloseDrawer" class="icon-btn" type="button" aria-label="Tutup navigasi"><span class="ms">close</span></button>
+        </div>
+      </header>
+      <div class="drawer-search">
+        <div class="search">
+          <span class="ms">search</span>
+          <input id="searchInput" type="search" placeholder="Cari catatan..." aria-label="Cari catatan" autocomplete="off">
+        </div>
+      </div>
+    </div>
+    <nav class="drawer-list" aria-label="Riwayat catatan">
+      <div id="folderCreateRow" class="folder-create" hidden>
+        <input id="folderNameInput" type="text" placeholder="Nama folder..." aria-label="Nama folder baru" autocomplete="off">
+        <button id="btnFolderOk" class="icon-btn" type="button" aria-label="Simpan folder"><span class="ms">check</span></button>
+        <button id="btnFolderCancel" class="icon-btn" type="button" aria-label="Batal"><span class="ms">close</span></button>
+      </div>
+      <span class="section-label">Riwayat</span>
+      <div id="noteList" class="note-list"></div>
+    </nav>
+    <footer class="drawer-foot">
+      <div class="vault">
+        <div class="vault-info">
+          <span class="avatar">VN</span>
+          <div>
+            <div class="vault-name">Vault Pribadi</div>
+            <div id="noteCount" class="vault-sub">0 catatan tersimpan</div>
+          </div>
+        </div>
+        <button id="btnSettings" class="icon-btn muted" type="button" aria-label="Pengaturan"><span class="ms">settings</span></button>
+      </div>
+    </footer>
+  </aside>
+
+  <div id="sheetScrim" class="scrim"></div>
+  <div id="sheet" class="sheet" role="dialog" aria-label="Opsi catatan">
+    <button id="optPreview" class="sheet-row" type="button"><span class="ms">visibility</span><span id="optPreviewLabel">Pratinjau</span></button>
+    <button id="optSource" class="sheet-row" type="button"><span id="optSourceIcon" class="ms">code</span><span id="optSourceLabel">Sumber Markdown</span></button>
+    <button id="optMoveFolder" class="sheet-row" type="button"><span class="ms">drive_file_move</span><span id="optMoveFolderLabel">Pindah ke folder</span></button>
+    <div id="folderPicker" class="folder-picker" hidden></div>
+    <button id="optTheme" class="sheet-row" type="button"><span id="optThemeIcon" class="ms">dark_mode</span><span id="optThemeLabel">Mode gelap</span><span id="themeSwitch" class="switch" aria-hidden="true"></span></button>
+    <button id="optStorage" class="sheet-row" type="button"><span class="ms">folder_open</span><span id="optStorageLabel">Folder penyimpanan: Internal</span></button>
+    <button id="optDelete" class="sheet-row danger" type="button"><span class="ms">delete</span><span>Hapus catatan</span></button>
+    <button id="optExclude" class="sheet-row" type="button"><span class="ms">shield</span><span id="optExcludeLabel">Kecualikan dari AI</span><span id="excludeSwitch" class="switch" aria-hidden="true"></span></button>
+    <div class="ai-promo">
+      <div class="ai-promo-head">
+        <span class="ms">auto_awesome</span>
+        <div>
+          <div class="ai-promo-title">Tingkatkan pengalaman Anda dengan AI Agent</div>
+          <div class="ai-promo-desc">Hubungkan AI Agent untuk membantu memahami, merangkum, dan mengelola seluruh catatan Anda.</div>
+        </div>
+      </div>
+      <button id="btnConnectAi" class="btn-outline" type="button">Hubungkan AI Agent</button>
+    </div>
+  </div>
+
+  <button id="btnAi" class="ai-fab" type="button" aria-label="Buka Vela AI" aria-controls="aiPanel" aria-haspopup="dialog" aria-expanded="false"><span class="ai-fab-dots" aria-hidden="true"><i></i><i></i></span></button>
+  <div id="aiScrim" class="scrim ai-scrim"></div>
+  <aside id="aiPanel" class="ai-panel" role="dialog" aria-label="Vela AI" aria-hidden="true">
+    <header class="ai-head">
+      <div class="ai-title"><span class="ai-mark" aria-hidden="true"><i></i><i></i></span><span>Vela AI</span></div>
+      <button id="aiClear" class="icon-btn muted" type="button" aria-label="Bersihkan percakapan"><span class="ms">delete_sweep</span></button>
+      <button id="aiConfigBtn" class="icon-btn muted" type="button" aria-label="Pengaturan AI"><span class="ms">settings</span></button>
+      <button id="aiBack" class="icon-btn ai-close" type="button" aria-label="Tutup panel Vela AI"><span class="ms" id="aiBackIcon">open_in_full</span></button>
+    </header>
+    <div id="aiVaultBar" class="ai-vaultbar">
+      <span id="aiVaultLabel" class="ai-vault-label">Akses Vault aktif</span>
+      <span id="aiVaultSwitch" class="switch" role="switch" aria-checked="true" tabindex="0" aria-label="Akses Vault untuk AI"></span>
+    </div>
+
+    <section id="aiConfigView" class="ai-config" hidden>
+      <div class="ai-config-body">
+        <h2 class="ai-h2">Hubungkan AI Agent</h2>
+        <p class="ai-p">AI Agent memakai kunci API milik Anda sendiri (BYOK). Saat Anda bertanya, pertanyaan dan catatan relevan dikirim langsung ke penyedia pilihan Anda. Pemakaian API ditagih oleh penyedia tersebut.</p>
+        <label class="ai-field">
+          <span class="ai-label">Penyedia</span>
+          <select id="aiProv" class="ai-input">
+            <option value="openai">OpenAI</option>
+            <option value="compatible">OpenAI-compatible</option>
+          </select>
+          <span id="aiProvHint" class="ai-hint"></span>
+        </label>
+        <label class="ai-field">
+          <span class="ai-label">Base URL</span>
+          <input id="aiBaseUrl" class="ai-input" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1">
+          <span class="ai-hint">Wajib HTTPS dan berakhiran /v1 (atau sesuai penyedia).</span>
+        </label>
+        <label class="ai-field">
+          <span class="ai-label">Kunci API</span>
+          <input id="aiKey" class="ai-input" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci API di sini">
+          <span id="aiKeyHint" class="ai-hint">Kunci disimpan terenkripsi di perangkat (Android Keystore) dan tidak pernah ditampilkan kembali.</span>
+        </label>
+        <div class="ai-field">
+          <span class="ai-label">Model</span>
+          <div class="ai-row">
+            <select id="aiModelSelect" class="ai-input"><option value="">Pilih model...</option></select>
+            <button id="aiFetchModels" class="btn-outline sm" type="button">Uji koneksi</button>
+          </div>
+          <input id="aiModel" class="ai-input" type="text" autocomplete="off" spellcheck="false" placeholder="Atau ketik ID model dari penyedia">
+          <span id="aiTestMsg" class="ai-hint" role="status"></span>
+        </div>
+        <div class="ai-config-actions">
+          <button id="aiSave" class="btn-primary" type="button">Simpan</button>
+          <button id="aiDisconnect" class="btn-outline danger" type="button" hidden>Putuskan kunci API</button>
+        </div>
+        <p class="ai-hint">Catatan Anda tidak diunggah untuk diindeks; hanya cuplikan catatan relevan yang dikirim bersama pertanyaan. Jangan pernah membagikan kunci API Anda.</p>
+      </div>
+    </section>
+
+    <section id="aiChatView" class="ai-chat">
+      <div id="aiMessages" class="ai-messages"></div>
+      <div id="aiComposer" class="ai-composer">
+        <div id="aiCtxChips" class="ai-chips"></div>
+        <div class="ai-inputrow">
+          <button id="aiAttach" class="ai-chip-btn" type="button" aria-pressed="false"><span class="ms">note_add</span><span>Sertakan catatan aktif</span></button>
+          <textarea id="aiInput" class="ai-textarea" rows="1" placeholder="Tanya AI..." aria-label="Pesan untuk Vela AI"></textarea>
+          <button id="aiSend" class="btn-primary ai-send" type="button" aria-label="Kirim"><span class="ms" id="aiSendIcon">send</span><span id="aiSendLabel">Kirim</span></button>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"><span class="ms">check_circle</span><span id="toastMsg"></span></div>
+
+  <script src="markdown.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="ai-index.js" defer></script>
+  <script src="ai-core.js" defer></script>
+  <script src="ai-provider.js" defer></script>
+  <script src="ai.js" defer></script>
+</body>
+</html>

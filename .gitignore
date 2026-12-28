@@ -1,0 +1,17 @@
+# Signing secrets — jangan pernah di-commit
+android/velanotes.keystore
+android/*.keystore
+android/*.jks
+android/signing.env
+
+# Hasil build & salinan generated
+android/build/
+android/assets/www/
+*.idsig
+
+# Referensi lokal
+lightmodeUI.html.txt
+
+# OS / editor
+.DS_Store
+Thumbs.db
