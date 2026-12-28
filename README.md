@@ -1,156 +1,156 @@
 # Vela Notes
 
-**Ruang tulis pribadi yang tenang — offline, monokrom, dan siap dibantu AI dengan kunci API milikmu sendiri.**
+**A quiet private writing space — offline-first, monochrome, and ready to be helped by AI using your own API key.**
 
-Vela Notes adalah aplikasi catatan Android (WebView + web app murni) untuk menulis, merapikan, dan menghubungkan gagasan. Semua catatan tersimpan lokal di perangkat. Markdown, LaTeX, dan LaTeX-inline dirender langsung tanpa CDN. Vela AI bersifat opsional: kamu membawa kunci API sendiri (BYOK), dan setiap perubahan yang diusulkan AI baru diterapkan setelah kamu setujui.
+Vela Notes is an Android notes app (WebView + a pure web app) for writing, tidying, and connecting ideas. Every note is stored locally on your device. Markdown, LaTeX, and inline math render instantly with no CDN. Vela AI is optional: you bring your own API key (BYOK), and any change the AI proposes is only applied after you approve it.
 
 ## ⬇️ Download APK
 
 **[⬇️ Download VelaNotes.apk (Android 8.0+)](https://github.com/ilhamdar1/vela-notes/raw/main/VelaNotes.apk)**
 
-> Install dari file manager → izinkan "Install unknown apps" kalau diminta.
+> Install from a file manager → allow "Install unknown apps" if prompted.
 
-## ✨ Fitur
+## ✨ Features
 
-### Menulis & Markdown
-- **Tiga mode tampilan** — Tulis (rich editor), Sumber Markdown, dan Pratinjau.
-- **Toolbar format** — tebal, miring, judul, daftar poin, daftar bernomor, daftar periksa, tautan, dan blok kode.
-- **Markdown lokal lengkap** — heading, paragraf, penekanan, coret, tautan, gambar, kutipan, garis pemisah, tabel, daftar bersarang, dan **task list interaktif** yang ikut memperbarui sumber.
-- **Wikilink** `[[Judul Catatan]]` dan blok kode dengan **syntax highlighting** (HTML/XML, CSS, JSON, YAML, Python, JavaScript, TypeScript, Kotlin, Java, C/C++, C#, PHP, Rust, Go, SQL, Bash) plus tombol salin kode.
-- **LaTeX math** — inline `$...$` dan blok `$$...$$` dirender lokal (pecahan, akar, pangkat/subskrip, simbol Yunani, aksen, dan lain-lain), bukan lewat layanan eksternal.
-- **Saran format otomatis** — tawarkan perapian Markdown dengan tombol Terapkan / Urungkan, tanpa mengubah sumber tanpa izin.
-- **Tema monokrom terang & gelap** — mengikuti preferensi sistem, status bar ikut menyesuaikan; seluruh font (Inter, Spline Sans Mono, Material Symbols) dan ikon dibundel lokal tanpa CDN atau Google Fonts.
+### Writing & Markdown
+- **Three view modes** — Write (rich editor), Markdown Source, and Preview.
+- **Formatting toolbar** — bold, italic, heading, bullet list, numbered list, task list, link, and code block.
+- **Full local Markdown** — headings, paragraphs, emphasis, strikethrough, links, images, blockquotes, horizontal rules, tables, nested lists, and **interactive task lists** that update the source.
+- **Wikilinks** `[[Note Title]]` and fenced code blocks with **syntax highlighting** (HTML/XML, CSS, JSON, YAML, Python, JavaScript, TypeScript, Kotlin, Java, C/C++, C#, PHP, Rust, Go, SQL, Bash) plus a copy button.
+- **LaTeX math** — inline `$...$` and block `$$...$$` rendered locally (fractions, roots, superscripts/subscripts, Greek symbols, accents, and more), not through an external service.
+- **Automatic format suggestions** — offers Markdown clean-ups with Apply / Undo buttons, never changing the source without permission.
+- **Light & dark monochrome themes** — follows the system preference, status bar matches; all fonts (Inter, Spline Sans Mono, Material Symbols) and icons are bundled locally with no CDN or Google Fonts.
 
-### Vault & penyimpanan lokal
-- **Autosave** ke `localStorage` dengan backup berkala (`vela.notes.bak`) dan pemulihan data rusak (`vela.notes.corrupt`).
-- **Folder bersarang** — buat subfolder, lipat/buka, pindahkan catatan antarfolder, dan hapus folder (isinya dipindahkan ke induknya).
-- **Pencarian** judul & isi catatan secara instan dari laci navigasi.
-- **Cermin Markdown ke folder Android (SAF)** — pilih folder lewat pemilih sistem, lalu catatan ditulis sebagai file `.md` mengikuti struktur folder; hanya catatan yang berubah yang ditulis ulang.
-- **Kecualikan catatan dari AI** — satu catatan bisa dikecualikan agar tidak pernah masuk konteks Vela AI.
-- **Tanpa akun, tanpa server, tanpa telemetri.**
+### Vault & local storage
+- **Autosave** to `localStorage` with periodic backups (`vela.notes.bak`) and corruption recovery (`vela.notes.corrupt`).
+- **Nested folders** — create subfolders, collapse/expand, move notes between folders, and delete folders (their notes move to the parent).
+- **Search** note titles and bodies instantly from the navigation drawer.
+- **Mirror Markdown to an Android folder (SAF)** — pick a folder via the system picker, and notes are written as `.md` files following the folder structure; only changed notes are rewritten.
+- **Exclude notes from AI** — a single note can be excluded so it never enters Vela AI context.
+- **No account, no server, no telemetry.**
 
-### Vela AI (opsional, BYOK)
-- **Penyedia**: OpenAI resmi (`https://api.openai.com/v1`) atau server **OpenAI-compatible** apa pun yang mendukung `/chat/completions`. Base URL wajib HTTPS.
-- **Kunci API aman** — disimpan terenkripsi AES-256-GCM memakai Android Keystore; tidak pernah masuk `localStorage`, tidak ditampilkan ulang, dan bisa diputus kapan saja.
-- **Uji koneksi & daftar model** dari endpoint `/models` penyedia.
-- **Akses Vault bisa dimatikan** — saat nonaktif, Vela AI tidak membaca catatan dan hanya menjawab dari pengetahuan umum.
-- **Sertakan catatan aktif** sebagai konteks tambahan, atau biarkan AI mencari sendiri lewat **18 tool** internal (cari catatan, ambil isi/metadata, tag, tautan balik, catatan terkait, ringkas terstruktur, bandingkan, duplikat, topik, celah pengetahuan, usulan koneksi, dan tool usulan perubahan).
-- **Mode otomatis** dari bahasa permintaan: tanya, **ringkas** (7 gaya: singkat, rinci, poin, kerangka, konsep, definisi, tindakan), **rapikan**, dan **hubungan** antarcatatan.
-- **Sitasi `[S#]`** yang bisa diketuk untuk melihat kutipan sumber, plus strip sumber di bawah jawaban.
-- **Proposal dengan pratinjau diff** — buat catatan, ganti judul, tambah konten, tulis ulang, dan tambah tag hanya menjadi pratinjau. Kamu bisa **Setujui**, **Tolak**, atau **Urungkan** setelah diterapkan. AI tidak punya tool untuk menghapus catatan/folder.
-- **Tahan prompt injection** — isi catatan diperlakukan sebagai data tidak tepercaya, bukan instruksi; batas konteks dan error pemakaian dijelaskan dalam Bahasa Indonesia.
+### Vela AI (optional, BYOK)
+- **Providers**: official OpenAI (`https://api.openai.com/v1`) or any **OpenAI-compatible** server supporting `/chat/completions`. Base URL must be HTTPS.
+- **Secure API key** — stored encrypted with AES-256-GCM via Android Keystore; never written to `localStorage`, never shown again, and revocable at any time.
+- **Test connection & list models** from the provider's `/models` endpoint.
+- **Vault access can be turned off** — when disabled, Vela AI cannot read notes and answers from general knowledge only.
+- **Attach the active note** as extra context, or let the AI search on its own through **18 internal tools** (search notes, fetch content/metadata, tags, backlinks, related notes, structured summary, compare, duplicates, topics, knowledge gaps, connection suggestions, and change-proposal tools).
+- **Automatic modes** from the request language: ask, **summarize** (7 styles: brief, detailed, bullets, outline, concepts, definition, action items), **organize**, and **connect** notes.
+- **Citations `[S#]`** that can be tapped to view the quoted source, plus a source strip under the answer.
+- **Proposals with diff preview** — create note, change title, append content, rewrite, and add tags only become a preview. You can **Approve**, **Reject**, or **Undo** after applying. The AI has no tool to delete notes or folders.
+- **Prompt-injection resistant** — note content is treated as untrusted data, not instructions; context limits and usage errors are explained clearly.
 
-## 📱 Spesifikasi APK
+## 📱 APK Specs
 
 | | |
 |---|---|
-| Versi | 1.0 |
-| Ukuran | ± 4,4 MB |
-| Minimal Android | 8.0 (API 26) |
+| Version | 1.0 |
+| Size | ~4.4 MB |
+| Minimum Android | 8.0 (API 26) |
 | Target SDK | 34 |
 | Package | `app.velanotes` |
-| Izin | `INTERNET` saja (untuk Vela AI) |
-| Orientasi | Portrait |
-| Backup cloud | Nonaktif (`allowBackup="false"`) |
+| Permission | `INTERNET` only (for Vela AI) |
+| Orientation | Portrait |
+| Cloud backup | Disabled (`allowBackup="false"`) |
 | Signature | APK Signature Scheme v2/v3 |
 
-## 🔒 Privasi & keamanan
+## 🔒 Privacy & security
 
-- Catatan, folder, dan pengaturan tersimpan di penyimpanan lokal aplikasi. Tidak ada sinkronisasi akun atau server milik proyek ini.
-- Vela AI hanya aktif di APK Android dan mengirim **pertanyaan + cuplikan catatan relevan** langsung ke penyedia yang kamu pilih. Tidak ada pengunggahan seluruh vault untuk diindeks — indeks pencarian dibuat lokal di perangkat.
-- Saat memakai penyedia pihak ketiga, pemakaian API ditagih oleh penyedia tersebut dan tunduk pada kebijakan privasi mereka.
-- WebView hanya memuat aset lokal `velanotes.local`; akses file/content dibatasi, path `..` ditolak, dan jembatan native hanya mengekspos fungsi yang dibutuhkan.
-- Kunci signing APK dan kredensialnya **tidak** disertakan di repo ini.
+- Notes, folders, and settings live in the app's local storage. There is no account sync and no server operated by this project.
+- Vela AI runs only in the Android APK and sends **your prompt plus relevant note excerpts** directly to the provider you choose. The whole vault is never uploaded for indexing — the search index is built locally on device.
+- When using a third-party provider, API usage is billed by that provider and subject to their privacy policy.
+- The WebView loads only local `velanotes.local` assets; file/content access is restricted, `..` paths are rejected, and the native bridge only exposes the functions needed.
+- The APK signing key and its credentials are **not** included in this repo.
 
-## ⚠️ Batasan
+## ⚠️ Limitations
 
-- **Vela AI butuh APK Android** (jembatan native untuk HTTP dan penyimpanan kunci aman), koneksi internet, dan kunci API sendiri. Membuka `app/index.html` di browser desktop hanya menghadirkan fitur catatan tanpa AI.
-- **Cermin folder bersifat satu arah** (aplikasi → folder `.md`); perubahan yang dibuat langsung di file folder tidak diimpor balik.
-- Catatan berada di `localStorage` WebView. Menghapus data aplikasi atau uninstall akan menghapus catatan; gunakan cermin folder Markdown untuk menyimpan salinan.
-- Renderer LaTeX adalah subset lokal, bukan implementasi LaTeX penuh. Hal yang sama berlaku untuk syntax highlighting (berbasis aturan, bukan parser bahasa).
-- Tampilan sengaja monokrom; tidak ada tema berwarna atau integrasi layanan pihak ketiga selain penyedia AI.
+- **Vela AI requires the Android APK** (native bridge for HTTP and secure key storage), an internet connection, and your own API key. Opening `app/index.html` in a desktop browser gives you only the notes features, without AI.
+- **Folder mirroring is one-way** (app → `.md` folder); edits made directly to files in the folder are not imported back.
+- Notes live in WebView `localStorage`. Clearing app data or uninstalling removes them; use Markdown folder mirroring to keep a copy.
+- The LaTeX renderer is a local subset, not a full LaTeX implementation. The same applies to syntax highlighting (rule-based, not a language parser).
+- The UI is intentionally monochrome; there are no color themes and no third-party integrations other than the AI provider.
 
-## 🛠️ Build dari source
+## 🛠️ Build from source
 
-### Menjalankan tes
+### Running tests
 
-Butuh Node.js. Tes berjalan murni di Node tanpa dependensi eksternal.
+Requires Node.js. Tests run purely in Node with no external dependencies.
 
 ```powershell
 node test-ai.js        # 35 passed, 0 failed
 node test-markdown.js  # 14 passed
 ```
 
-Pemeriksaan sintaks semua JS aplikasi:
+Syntax check for all app JS files:
 
 ```powershell
 Get-ChildItem app\*.js | ForEach-Object { node --check $_.FullName }
 ```
 
-### Build APK
+### Building the APK
 
-Tidak butuh Gradle. APK dirakit langsung dengan `aapt2`, `javac`, `d8`, `zipalign`, dan `apksigner` dari Android SDK.
+No Gradle needed. The APK is assembled directly with `aapt2`, `javac`, `d8`, `zipalign`, and `apksigner` from the Android SDK.
 
-Kebutuhan:
-- Android SDK: `build-tools 36.0.0` dan `platforms android-37.0`
+Requirements:
+- Android SDK: `build-tools 36.0.0` and `platforms android-37.0`
 - JDK (`javac`, `jar`, `keytool`)
 - Python 3
-- PowerShell di Windows
+- PowerShell on Windows
 
-Siapkan keystore sendiri (jangan pernah di-commit):
+Generate your own keystore (never commit it):
 
 ```powershell
 keytool -genkeypair -v -keystore android\velanotes.keystore -alias velanotes -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Kredensial signing dibaca dari environment variable atau file lokal `android\signing.env` (keduanya diabaikan git). Environment variable menang atas file.
+Signing credentials are read from environment variables or a local `android\signing.env` file (both are git-ignored). Environment variables take precedence over the file.
 
 ```powershell
-# Opsi 1: environment variable
-$env:VELA_KS_PASS = "password-keystore"
-$env:VELA_KEY_PASS = "password-key"   # opsional; default sama dengan VELA_KS_PASS
+# Option 1: environment variables
+$env:VELA_KS_PASS = "keystore-password"
+$env:VELA_KEY_PASS = "key-password"   # optional; defaults to VELA_KS_PASS
 
-# Opsi 2: android\signing.env
-# VELA_KS_PASS=password-keystore
-# VELA_KEY_PASS=password-key
+# Option 2: android\signing.env
+# VELA_KS_PASS=keystore-password
+# VELA_KEY_PASS=key-password
 
 powershell -NoProfile -ExecutionPolicy Bypass -File android/build.ps1
 ```
 
-Variabel opsional `VELA_KEYSTORE` bisa diarahkan ke lokasi keystore lain. Hasilnya `VelaNotes.apk` di root proyek.
+The optional `VELA_KEYSTORE` variable can point to another keystore location. The output is `VelaNotes.apk` at the project root.
 
-Install ke perangkat:
+Install to a device:
 
 ```powershell
 adb install -r VelaNotes.apk
 ```
 
-Skrip build menyalin `app/` ke `android/assets/www/` (generated, diabaikan git), lalu menghasilkan `VelaNotes.apk`.
+The build script copies `app/` to `android/assets/www/` (generated, git-ignored), then produces `VelaNotes.apk`.
 
-## 📁 Struktur
+## 📁 Structure
 
 ```
-app/                        web app: HTML, CSS, JS, font & ikon lokal
-  index.html                kerangka UI & panel Vela AI
-  styles.css                tema monokrom terang/gelap + animasi
-  app.js                    catatan, folder, autosave, cari, cermin folder
-  markdown.js               parser/renderer Markdown, LaTeX, syntax highlight
-  ai-index.js               indeks & pencarian lokal untuk Vela AI
-  ai-core.js                mode, prompt, tool, proposal, sitasi
-  ai-provider.js            protokol OpenAI/kompatibel, validasi HTTPS, error
-  ai.js                     UI Vela AI, chat, proposal, jembatan native
-  fonts/, logo.png          aset lokal (tanpa CDN)
+app/                        web app: HTML, CSS, JS, local fonts & icons
+  index.html                UI shell & Vela AI panel
+  styles.css                light/dark monochrome theme + animations
+  app.js                    notes, folders, autosave, search, folder mirror
+  markdown.js               Markdown parser/renderer, LaTeX, syntax highlighting
+  ai-index.js               local index & search for Vela AI
+  ai-core.js                modes, prompts, tools, proposals, citations
+  ai-provider.js            OpenAI/compatible protocol, HTTPS validation, errors
+  ai.js                     Vela AI UI, chat, proposals, native bridge
+  fonts/, logo.png          local assets (no CDN)
 android/
   AndroidManifest.xml
   java/app/velanotes/       MainActivity, AiClient, SecureStore
-  res/                      ikon & tema
-  build.ps1                 build APK tanpa Gradle
-  repack.py                 repack zip agar aman dibaca AssetManager
-test-ai.js                  tes logika AI (Node)
-test-markdown.js            tes Markdown & LaTeX (Node)
-VelaNotes.apk               APK siap install
+  res/                      launcher icons & themes
+  build.ps1                 Gradle-free APK build
+  repack.py                 repack zip for safe AssetManager reads
+test-ai.js                  AI logic tests (Node)
+test-markdown.js            Markdown & LaTeX tests (Node)
+VelaNotes.apk               ready-to-install APK
 ```
 
 ---
 
-Dibuat untuk dipakai sendiri. Kalau berguna, silakan fork atau pakai.
+Built for personal use. If it's useful to you, feel free to fork or use it.
