@@ -1236,7 +1236,8 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
 
   window.VelaApp = {
-    state: state, current: current, sorted: sorted, saveNow: saveNow, flushBody: flushBody, render: render,
+    state: state, current: current, sorted: sorted, saveNow: saveNow, saveFolders: saveFolders, ensureFolderPath: ensureFolderPath,
+    flushBody: flushBody, render: render,
     renderEditor: renderEditor, renderList: renderList, selectNote: selectNote, newNote: newNote,
     toast: toast, closeSheet: closeSheet, closeDrawer: closeDrawer, openSheet: openSheet,
     uid: uid, plainOf: plainOf, sheetOpen: sheetOpen, drawerOpen: drawerOpen

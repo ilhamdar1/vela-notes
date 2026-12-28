@@ -94,6 +94,7 @@
     function buildDoc(n) {
       var source = String(n.source == null ? '' : n.source);
       var title = String(n.title == null ? '' : n.title);
+      var folder = String(n.folder == null ? '' : n.folder);
       var plain = '';
       try { plain = String(plainOf(n) || ''); } catch (e) { plain = defaultPlain(n); }
       var tags = extractTags(source);
@@ -111,7 +112,7 @@
       for (i = 0; i < tags.length; i++) tagSet[tags[i]] = true;
       var words = bodyTokens.length;
       return {
-        id: n.id, title: title, source: source, updatedAt: Number(n.updatedAt) || 0,
+        id: n.id, title: title, source: source, folder: folder, updatedAt: Number(n.updatedAt) || 0,
         plain: plain, plainLower: plain.toLowerCase(),
         searchText: (title + ' ' + tags.join(' ') + ' ' + plain).toLowerCase(),
         tags: tags, tagSet: tagSet, links: links, headings: headings,
@@ -133,8 +134,9 @@
         }
         var src = String(n.source == null ? '' : n.source);
         var title = String(n.title == null ? '' : n.title);
+        var folder = String(n.folder == null ? '' : n.folder);
         var cur = docs[n.id];
-        if (cur && cur.source === src && cur.title === title) { cur.updatedAt = Number(n.updatedAt) || cur.updatedAt; return; }
+        if (cur && cur.source === src && cur.title === title && cur.folder === folder) { cur.updatedAt = Number(n.updatedAt) || cur.updatedAt; return; }
         docs[n.id] = buildDoc(n);
         changed++; dfDirty = true;
       });
@@ -247,12 +249,12 @@
         var doc = docs[id];
         if (tag && !doc.tagSet[tag]) return;
         if (!qTokens.length) {
-          out.push({ id: id, title: doc.title.trim() || 'Tanpa judul', score: 0, tags: doc.tags, updatedAt: doc.updatedAt, snippet: excerpt(id, [], 200) });
+          out.push({ id: id, title: doc.title.trim() || 'Tanpa judul', score: 0, tags: doc.tags, folder: doc.folder, updatedAt: doc.updatedAt, snippet: excerpt(id, [], 200) });
           return;
         }
         var r = scoreDoc(doc, qTokens, phrase);
         if (r.score <= 0) return;
-        out.push({ id: id, title: doc.title.trim() || 'Tanpa judul', score: r2(r.score), tags: doc.tags, updatedAt: doc.updatedAt, snippet: excerpt(id, r.matched, 280) });
+        out.push({ id: id, title: doc.title.trim() || 'Tanpa judul', score: r2(r.score), tags: doc.tags, folder: doc.folder, updatedAt: doc.updatedAt, snippet: excerpt(id, r.matched, 280) });
       });
       out.sort(function (a, b) { return b.score - a.score || b.updatedAt - a.updatedAt; });
       return out.slice(0, limit);
@@ -452,14 +454,25 @@
       return Object.keys(docs).map(function (id) { return docs[id]; })
         .sort(function (a, b) { return b.updatedAt - a.updatedAt; })
         .slice(0, limit || 5)
-        .map(function (d) { return { id: d.id, title: d.title.trim() || 'Tanpa judul', updatedAt: d.updatedAt, tags: d.tags, excerpt: excerpt(d.id, [], 180) }; });
+        .map(function (d) { return { id: d.id, title: d.title.trim() || 'Tanpa judul', updatedAt: d.updatedAt, tags: d.tags, folder: d.folder, excerpt: excerpt(d.id, [], 180) }; });
     }
 
     function byTag(tag) {
       var t = normTag(tag);
       if (!t) return [];
       return Object.keys(docs).filter(function (id) { return docs[id].tagSet[t]; })
-        .map(function (id) { var d = docs[id]; return { id: id, title: d.title.trim() || 'Tanpa judul', updatedAt: d.updatedAt, tags: d.tags, excerpt: excerpt(id, [], 160) }; })
+        .map(function (id) { var d = docs[id]; return { id: id, title: d.title.trim() || 'Tanpa judul', updatedAt: d.updatedAt, tags: d.tags, folder: d.folder, excerpt: excerpt(id, [], 160) }; })
+        .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
+    }
+
+    function normFolder(v) {
+      return String(v == null ? '' : v).trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '').replace(/\/+/g, '/');
+    }
+
+    function byFolder(path) {
+      var want = normFolder(path).toLowerCase();
+      return Object.keys(docs).filter(function (id) { return normFolder(docs[id].folder).toLowerCase() === want; })
+        .map(function (id) { var d = docs[id]; return { id: id, title: d.title.trim() || 'Tanpa judul', updatedAt: d.updatedAt, tags: d.tags, folder: d.folder, excerpt: excerpt(id, [], 160) }; })
         .sort(function (a, b) { return b.updatedAt - a.updatedAt; });
     }
 
@@ -478,7 +491,7 @@
         if (bm) bullets.push(bm[1]);
       }
       return {
-        id: d.id, title: d.title.trim() || 'Tanpa judul', tags: d.tags, links: d.links, words: d.words, chars: d.chars,
+        id: d.id, title: d.title.trim() || 'Tanpa judul', tags: d.tags, folder: d.folder, links: d.links, words: d.words, chars: d.chars,
         headings: d.headings, bullets: bullets.slice(0, 40), tasks: tasks.slice(0, 30),
         keySentences: sentences.slice(0, 14), excerpt: excerpt(d.id, [], 500)
       };
@@ -487,7 +500,7 @@
     return {
       sync: sync, search: search, get: function (id) { return docs[id] || null; }, has: has, count: count,
       resolve: resolve, backlinks: backlinks, related: related, duplicates: duplicates, topics: topics,
-      connections: connections, gaps: gaps, recent: recent, byTag: byTag, excerpt: excerpt, summary: summary,
+      connections: connections, gaps: gaps, recent: recent, byTag: byTag, byFolder: byFolder, normFolder: normFolder, excerpt: excerpt, summary: summary,
       stats: function () {
         var words = 0, tags = {}, links = 0, ids = Object.keys(docs);
         ids.forEach(function (id) { words += docs[id].words; docs[id].tags.forEach(function (t) { tags[t] = 1; }); links += docs[id].links.length; });

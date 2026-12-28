@@ -624,33 +624,38 @@
     syncIndex();
   }
 
-  function applyProposal(p) {
+  function applyProposal(p, silent) {
     if (!p || p.status !== 'pending') return;
     var V = app();
-    if (!V || !V.state) { toast('Aplikasi belum siap'); return; }
+    if (!V || !V.state) { if (!silent) toast('Aplikasi belum siap'); return; }
     var notes = V.state.notes || [];
     if (p.kind === 'create') {
       var id = V.uid ? V.uid() : ('n' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36));
-      var note = { id: id, title: p.title || 'Tanpa judul', source: p.source || '', updatedAt: Date.now(), folder: '' };
+      var folder = String(p.folder || '').replace(/^\/+|\/+$/g, '').trim();
+      if (folder && V.ensureFolderPath) {
+        V.ensureFolderPath(folder, true);
+        if (V.saveFolders) V.saveFolders();
+      }
+      var note = { id: id, title: p.title || 'Tanpa judul', source: p.source || '', updatedAt: Date.now(), folder: folder };
       notes.unshift(note);
       p.snap = { created: true, id: id };
       p.status = 'applied';
       if (V.selectNote) V.selectNote(id);
       else { V.state.currentId = id; afterNoteChange(); }
       syncIndex();
-      toast('Catatan baru dibuat');
+      if (!silent) toast('Catatan baru dibuat');
       renderMessages();
       return;
     }
     var target = findNote(p.noteId);
-    if (!target) { p.status = 'failed'; renderMessages(); toast('Catatan target sudah tidak ada'); return; }
+    if (!target) { p.status = 'failed'; renderMessages(); if (!silent) toast('Catatan target sudah tidak ada'); return; }
     p.snap = { id: target.id, title: target.title, source: target.source, updatedAt: target.updatedAt };
     if (p.kind === 'rename') target.title = p.afterTitle;
     else target.source = p.after != null ? p.after : target.source;
     target.updatedAt = Date.now();
     p.status = 'applied';
     afterNoteChange();
-    toast(p.kind === 'rename' ? 'Judul diperbarui' : 'Catatan diperbarui');
+    if (!silent) toast(p.kind === 'rename' ? 'Judul diperbarui' : 'Catatan diperbarui');
     renderMessages();
   }
 
@@ -753,6 +758,134 @@
     renderMessages();
   }
 
+  var FOLDER_TOOLS = [
+    {
+      type: 'function',
+      function: {
+        name: 'list_folders',
+        description: 'Daftar semua folder dan subfolder yang ada di vault beserta jumlah catatannya.',
+        parameters: { type: 'object', properties: {}, required: [] }
+      }
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'make_folder',
+        description: 'Buat folder baru atau subfolder bertingkat (mis. "Fisika" atau "Fisika/Mekanika") langsung di vault.',
+        parameters: {
+          type: 'object',
+          properties: { folder: { type: 'string', description: 'Nama atau path folder' } },
+          required: ['folder']
+        }
+      }
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'move_to_folder',
+        description: 'Masukkan atau pindahkan catatan ke folder tertentu (kosongkan folder untuk memindahkan ke luar folder).',
+        parameters: {
+          type: 'object',
+          properties: {
+            target: { type: 'string', description: 'Judul atau id catatan' },
+            folder: { type: 'string', description: 'Nama/path folder tujuan, atau "" untuk keluar folder' }
+          },
+          required: ['target', 'folder']
+        }
+      }
+    },
+    {
+      type: 'function',
+      function: {
+        name: 'notes_in_folder',
+        description: 'Daftar catatan di dalam folder tertentu.',
+        parameters: {
+          type: 'object',
+          properties: { folder: { type: 'string', description: 'Nama/path folder (kosong untuk catatan tanpa folder)' } },
+          required: []
+        }
+      }
+    }
+  ];
+
+  function resolveAppNote(target) {
+    var V = app();
+    var notes = (V && V.state && V.state.notes) || [];
+    var t = String(target == null ? '' : target).trim();
+    if (!t) return null;
+    var i;
+    for (i = 0; i < notes.length; i++) if (notes[i].id === t) return notes[i];
+    if (ix && ix.resolve) {
+      var d = ix.resolve(t);
+      if (d) {
+        for (i = 0; i < notes.length; i++) if (notes[i].id === d.id) return notes[i];
+      }
+    }
+    var low = t.toLowerCase();
+    for (i = 0; i < notes.length; i++) {
+      if (String(notes[i].title || '').trim().toLowerCase() === low) return notes[i];
+    }
+    return null;
+  }
+
+  function runFolderTool(name, args) {
+    if (!vaultOn) return { ok: false, error: 'vault_off', message: 'Akses Vault sedang dimatikan.' };
+    var V = app();
+    if (!V || !V.state) return { ok: false, error: 'not_ready', message: 'Aplikasi belum siap.' };
+    if (typeof args === 'string') {
+      try { args = args.trim() ? JSON.parse(args) : {}; } catch (e) { args = {}; }
+    }
+    args = args || {};
+    var notes = V.state.notes || [];
+    var folders = V.state.folders || [];
+    if (name === 'list_folders') {
+      var counts = {};
+      notes.forEach(function (n) {
+        var f = n.folder || '';
+        counts[f] = (counts[f] || 0) + 1;
+      });
+      return {
+        ok: true,
+        folders: folders.map(function (f) { return { name: f.name, notes: counts[f.name] || 0 }; }),
+        rootNotes: counts[''] || 0
+      };
+    }
+    if (name === 'make_folder') {
+      var path = String(args.folder || '').replace(/^\/+|\/+$/g, '').trim();
+      if (!path) return { ok: false, error: 'invalid_args', message: 'Nama folder wajib diisi.' };
+      if (V.ensureFolderPath) V.ensureFolderPath(path, true);
+      else folders.push({ name: path, open: true });
+      if (V.saveFolders) V.saveFolders();
+      if (V.renderList) V.renderList();
+      return { ok: true, folder: path, message: 'Folder "' + path + '" siap digunakan.' };
+    }
+    if (name === 'move_to_folder') {
+      var note = resolveAppNote(args.target);
+      if (!note) return { ok: false, error: 'not_found', message: 'Catatan tidak ditemukan.' };
+      var dest = String(args.folder == null ? '' : args.folder).replace(/^\/+|\/+$/g, '').trim();
+      if (dest) {
+        if (V.ensureFolderPath) V.ensureFolderPath(dest, true);
+        if (V.saveFolders) V.saveFolders();
+      }
+      note.folder = dest;
+      note.updatedAt = Date.now();
+      if (V.saveNow) V.saveNow();
+      if (V.renderList) V.renderList();
+      return {
+        ok: true, id: note.id, title: note.title || 'Tanpa judul', folder: dest,
+        message: dest ? ('Catatan dipindahkan ke folder "' + dest + '".') : 'Catatan dipindahkan ke luar folder.'
+      };
+    }
+    if (name === 'notes_in_folder') {
+      var fpath = String(args.folder == null ? '' : args.folder).replace(/^\/+|\/+$/g, '').trim();
+      var list = notes.filter(function (n) { return (n.folder || '') === fpath; }).map(function (n) {
+        return { id: n.id, title: n.title || 'Tanpa judul', folder: n.folder || '', updatedAt: n.updatedAt };
+      });
+      return { ok: true, folder: fpath, count: list.length, notes: list };
+    }
+    return null;
+  }
+
   function runTurn(text) {
     var V = app();
     var C = root.VelaAICore || {};
@@ -782,15 +915,16 @@
     var sourcesNote = refs.length
       ? 'Label sumber yang valid untuk jawaban ini: ' + refs.join(', ') + '.'
       : 'Tidak ada catatan yang disertakan pada giliran ini; jangan memakai sitasi [S#].';
-    var system = C.systemPrompt({ mode: modeOf(text), vaultAccess: vaultOn, summaryStyle: styleOf(text), sourcesNote: sourcesNote, now: today() });
+    var system = C.systemPrompt({ mode: modeOf(text), vaultAccess: vaultOn, summaryStyle: styleOf(text), sourcesNote: sourcesNote, now: today(), autoApply: true });
     var messages = chatLog.slice(-8).concat([{ role: 'user', content: buildUserContent(text, ctx) }]);
-    var tools = (vaultOn && C.TOOL_SPECS) ? C.TOOL_SPECS : [];
+    var tools = (vaultOn && C.TOOL_SPECS) ? C.TOOL_SPECS.concat(FOLDER_TOOLS) : [];
     renderCtxChips(sources.list());
 
     var toolCtx = {
-      index: ix, sources: sources, vaultAccess: vaultOn,
+      index: ix, sources: sources, vaultAccess: vaultOn, autoApply: true,
       onProposal: function (p) {
         entry.proposals.push(p);
+        applyProposal(p, true);
         if (myTurn === turnSeq) renderMessages();
       },
       nextProposalId: function () { return 'p' + (++propSeq); }
@@ -828,7 +962,11 @@
     Promise.resolve(C.runAgent({
       system: system, messages: messages, tools: tools, maxIters: 6,
       chat: chat, onEvent: onEvent,
-      execute: function (name, args) { return C.runTool(toolCtx, name, args); }
+      execute: function (name, args) {
+        var fr = runFolderTool(name, args);
+        if (fr) return fr;
+        return C.runTool(toolCtx, name, args);
+      }
     })).then(function (res) {
       if (myTurn !== turnSeq) return;
       if (res && res.ok) {

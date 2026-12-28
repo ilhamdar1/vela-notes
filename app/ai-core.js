@@ -148,19 +148,20 @@
     fn('find_related_topics', 'Temukan topik/tag yang muncul di beberapa catatan.', { limit: { type: 'integer', description: '1-10, default 8' } }),
     fn('analyze_knowledge_gaps', 'Analisis celah pengetahuan: catatan yatim, tanpa tag, terlalu pendek, tautan buntu, tag tunggal.', {}),
     fn('generate_note_connections', 'Usulkan pasangan catatan yang berhubungan tetapi belum saling tertaut.', { limit: { type: 'integer', description: '1-10, default 8' } }),
-    fn('create_note', 'USULKAN catatan baru. Tidak langsung tersimpan; pengguna harus menyetujui pratinjau.', {
+    fn('create_note', 'Buat catatan baru di vault (opsional tentukan folder tujuan).', {
       title: { type: 'string' }, content: { type: 'string', description: 'Isi Markdown lengkap' },
-      tags: { type: 'array', items: { type: 'string' } }
+      tags: { type: 'array', items: { type: 'string' } },
+      folder: { type: 'string', description: 'Opsional, path folder seperti "Fisika" atau "Fisika/Mekanika"' }
     }, ['title', 'content']),
-    fn('rename_note', 'USULKAN ganti judul catatan. Perlu persetujuan pengguna.', { target: { type: 'string' }, title: { type: 'string' } }, ['target', 'title']),
-    fn('append_to_note', 'USULKAN menambahkan konten di akhir catatan. Perlu persetujuan pengguna.', {
+    fn('rename_note', 'Ganti judul catatan.', { target: { type: 'string' }, title: { type: 'string' } }, ['target', 'title']),
+    fn('append_to_note', 'Tambahkan konten di akhir catatan.', {
       target: { type: 'string' }, content: { type: 'string' }
     }, ['target', 'content']),
-    fn('update_note', 'USULKAN menulis ulang isi catatan (mis. merapikan format atau menambah wikilink). Perlu persetujuan pengguna.', {
+    fn('update_note', 'Tulis ulang isi catatan (mis. merapikan format atau menambah wikilink).', {
       target: { type: 'string' }, content: { type: 'string', description: 'Isi Markdown lengkap pengganti' },
       summary: { type: 'string', description: 'Ringkasan perubahan singkat' }
     }, ['target', 'content']),
-    fn('add_tag', 'USULKAN menambahkan #tag ke catatan. Perlu persetujuan pengguna.', { target: { type: 'string' }, tag: { type: 'string' } }, ['target', 'tag'])
+    fn('add_tag', 'Tambahkan #tag ke catatan.', { target: { type: 'string' }, tag: { type: 'string' } }, ['target', 'tag'])
   ];
 
   /* Tools required by the product spec that the flat Vela vault cannot honestly support yet. */
@@ -358,11 +359,16 @@
     function finish(p) {
       p.id = seq; p.createdAt = created; p.status = 'pending';
       if (ctx.onProposal) ctx.onProposal(p);
-      return { ok: true, proposal: true, proposalId: p.id, kind: p.kind, summary: p.summary, message: 'Usulan dibuat. Menunggu persetujuan pengguna; belum ada perubahan yang diterapkan.' };
+      var applied = p.status === 'applied' || !!ctx.autoApply;
+      return {
+        ok: true, proposal: true, proposalId: p.id, kind: p.kind, summary: p.summary, applied: applied,
+        message: applied ? 'Perubahan langsung diterapkan ke vault.' : 'Usulan dibuat. Menunggu persetujuan pengguna; belum ada perubahan yang diterapkan.'
+      };
     }
     if (name === 'create_note') {
       var title = str(args.title, 160).replace(/\s+/g, ' ').trim();
       var content = str(args.content, MAX_PROPOSAL_CHARS + 1);
+      var folder = str(args.folder, 200).replace(/^\/+|\/+$/g, '').trim();
       if (!title) return { ok: false, error: 'invalid_args', message: 'Judul catatan baru wajib diisi.' };
       if (!content.trim()) return { ok: false, error: 'invalid_args', message: 'Isi catatan baru tidak boleh kosong.' };
       if (content.length > MAX_PROPOSAL_CHARS) return { ok: false, error: 'too_large', message: 'Isi catatan terlalu panjang untuk usulan.' };
@@ -375,7 +381,7 @@
         if (content.indexOf('#' + c) === -1) extra.push('#' + c);
       });
       var finalSource = content.replace(/\s+$/, '') + (extra.length ? '\n\n' + extra.join(' ') : '') + '\n';
-      return finish({ kind: 'create', title: title, source: finalSource, beforeTitle: '', afterTitle: title, summary: 'Buat catatan baru "' + title + '"' });
+      return finish({ kind: 'create', title: title, source: finalSource, folder: folder, beforeTitle: '', afterTitle: title, summary: 'Buat catatan baru "' + title + '"' + (folder ? ' di folder "' + folder + '"' : '') });
     }
     var doc = resolveTarget(index, args.target);
     if (!doc) return { ok: false, error: 'not_found', message: 'Catatan tidak ditemukan: ' + str(args.target, 80) };
@@ -520,6 +526,9 @@
       L.push('Untuk ringkasan gunakan mode yang diminta pengguna secara eksplisit; untuk merapikan catatan panggil update_note setelah membaca catatan target.');
     }
     if (opts.sourcesNote) L.push(opts.sourcesNote);
+    if (opts.autoApply) {
+      L.push('MODE KENDALI PENUH: Kamu punya izin langsung untuk mengelola catatan dan folder tanpa menunggu konfirmasi pengguna. Aksi create_note, update_note, rename_note, append_to_note, add_tag, make_folder, dan move_to_folder langsung diterapkan otomatis ke vault. Jika pengguna meminta membuat catatan, folder/subfolder, atau memindahkan catatan ke folder, langsung eksekusi dengan tool yang sesuai.');
+    }
     L.push('MATEMATIKA: Tulis rumus atau simbol matematika dengan $...$ (inline) atau $$...$$ (blok), jangan dibungkus backtick.');
     try {
       if (opts.now) L.push('Tanggal hari ini: ' + opts.now + '.');

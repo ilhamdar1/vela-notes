@@ -2,7 +2,7 @@
 
 **A quiet private writing space — offline-first, monochrome, and ready to be helped by AI using your own API key.**
 
-Vela Notes is an Android notes app (WebView + a pure web app) for writing, tidying, and connecting ideas. Every note is stored locally on your device. Markdown, LaTeX, and inline math render instantly with no CDN. Vela AI is optional: you bring your own API key (BYOK), and any change the AI proposes is only applied after you approve it.
+Vela Notes is an Android notes app (WebView + a pure web app) for writing, tidying, and connecting ideas. Every note is stored locally on your device. Markdown, LaTeX, and inline math render instantly with no CDN. Vela AI is optional: you bring your own API key (BYOK), and it can manage your notes and folders directly — every change stays undoable from the chat.
 
 ## ⬇️ Download APK
 
@@ -20,24 +20,33 @@ Vela Notes is an Android notes app (WebView + a pure web app) for writing, tidyi
 - **LaTeX math** — inline `$...$` and block `$$...$$` rendered locally (fractions, roots, superscripts/subscripts, Greek symbols, accents, and more), not through an external service.
 - **Automatic format suggestions** — offers Markdown clean-ups with Apply / Undo buttons, never changing the source without permission.
 - **Light & dark monochrome themes** — follows the system preference, status bar matches; all fonts (Inter, Spline Sans Mono, Material Symbols) and icons are bundled locally with no CDN or Google Fonts.
+- **Softer light mode** (`#F2F1EE`), purple text-selection highlight, and a dimmer logo in dark mode.
 
 ### Vault & local storage
 - **Autosave** to `localStorage` with periodic backups (`vela.notes.bak`) and corruption recovery (`vela.notes.corrupt`).
-- **Nested folders** — create subfolders, collapse/expand, move notes between folders, and delete folders (their notes move to the parent).
+- **Nested folders in the History sidebar** — create folders and subfolders (`Parent/Subfolder`), open/close each folder independently, collapse/expand all, add notes straight into a folder, move notes via the `⋮` menu, and delete folders without deleting their notes.
 - **Search** note titles and bodies instantly from the navigation drawer.
-- **Mirror Markdown to an Android folder (SAF)** — pick a folder via the system picker, and notes are written as `.md` files following the folder structure; only changed notes are rewritten.
+- **Mirror Markdown to an Android folder (SAF)** — under Settings (`⋮`), use Android's Storage Access Framework picker to export and sync all notes automatically as `.md` files (keeping the folder structure) into any folder you choose.
+- **Swipe sidebar** — swipe right to open and left to close, without interfering with vertical scrolling or horizontal panels/tables.
 - **Exclude notes from AI** — a single note can be excluded so it never enters Vela AI context.
 - **No account, no server, no telemetry.**
+
+### Look & feel
+- Smooth AI message entrance animation, animated AI Settings open/close, and folder open/close animations with no wobble.
+- The AI icon (a flatter box with subtle motion and blinking eyes) fades away smoothly when the sidebar opens.
+- Larger History items and icons.
 
 ### Vela AI (optional, BYOK)
 - **Providers**: official OpenAI (`https://api.openai.com/v1`) or any **OpenAI-compatible** server supporting `/chat/completions`. Base URL must be HTTPS.
 - **Secure API key** — stored encrypted with AES-256-GCM via Android Keystore; never written to `localStorage`, never shown again, and revocable at any time.
 - **Test connection & list models** from the provider's `/models` endpoint.
 - **Vault access can be turned off** — when disabled, Vela AI cannot read notes and answers from general knowledge only.
-- **Attach the active note** as extra context, or let the AI search on its own through **18 internal tools** (search notes, fetch content/metadata, tags, backlinks, related notes, structured summary, compare, duplicates, topics, knowledge gaps, connection suggestions, and change-proposal tools).
+- **Attach the active note** as extra context, or let the AI search on its own through internal tools: search notes, fetch content/metadata, tags, backlinks, related notes, structured summary, compare, duplicates, topics, knowledge gaps, connection suggestions, and the note/folder management tools below.
+- **Full-control AI mode** — `create_note`, `update_note`, `rename_note`, `append_to_note`, and `add_tag` are applied automatically to the vault without waiting for approval (an **Undo** button is still available in the chat).
+- **Folder management tools** — `list_folders`, `make_folder` (including subfolders), `move_to_folder`, `notes_in_folder`, plus a `folder` parameter on `create_note`. The AI still has no tool to delete notes or folders.
 - **Automatic modes** from the request language: ask, **summarize** (7 styles: brief, detailed, bullets, outline, concepts, definition, action items), **organize**, and **connect** notes.
+- **Markdown & LaTeX math in AI replies** — answers render Markdown and real math (`$...$`, `$$...$$`, `\( ... \)`, `\[ ... \]`, including math wrapped in backticks), while keeping `[S#]` citations and the source strip.
 - **Citations `[S#]`** that can be tapped to view the quoted source, plus a source strip under the answer.
-- **Proposals with diff preview** — create note, change title, append content, rewrite, and add tags only become a preview. You can **Approve**, **Reject**, or **Undo** after applying. The AI has no tool to delete notes or folders.
 - **Prompt-injection resistant** — note content is treated as untrusted data, not instructions; context limits and usage errors are explained clearly.
 
 ## 📱 APK Specs
@@ -136,9 +145,9 @@ app/                        web app: HTML, CSS, JS, local fonts & icons
   app.js                    notes, folders, autosave, search, folder mirror
   markdown.js               Markdown parser/renderer, LaTeX, syntax highlighting
   ai-index.js               local index & search for Vela AI
-  ai-core.js                modes, prompts, tools, proposals, citations
+  ai-core.js                modes, prompts, tools, direct actions, citations
   ai-provider.js            OpenAI/compatible protocol, HTTPS validation, errors
-  ai.js                     Vela AI UI, chat, proposals, native bridge
+  ai.js                     Vela AI UI, chat, Markdown/LaTeX replies, native bridge
   fonts/, logo.png          local assets (no CDN)
 android/
   AndroidManifest.xml
