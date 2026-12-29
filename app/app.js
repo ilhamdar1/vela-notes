@@ -680,6 +680,7 @@
 
   function newNote(folderName) {
     discardBlank();
+    if (window.VelaAI && window.VelaAI.resetContext) window.VelaAI.resetContext();
     resetTypingStyle();
     var n = { id: uid(), title: '', source: '', updatedAt: Date.now(), folder: typeof folderName === 'string' ? folderName : '' };
     state.notes.unshift(n);

@@ -1259,6 +1259,7 @@
   api.openPanel = openPanel;
   api.closePanel = closePanel;
   api.isOpen = isOpen;
+  api.resetContext = clearChat;
   api.refreshExcludeUi = refreshExcludeUi;
   api._test = {
     modeOf: modeOf, styleOf: styleOf, userContent: buildUserContent,
